@@ -1,0 +1,158 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Reporte diario</h1>
+      <p>Análisis de tu situación financiera con IA</p>
+    </div>
+    <button class="btn btn-primary" (click)="generate()" [disabled]="loading()">
+      @if (loading()) {
+        <span class="spinner"></span> Generando...
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1rem;height:1rem"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+        Generar reporte
+      }
+    </button>
+  </div>
+
+  <!-- Empty / idle state -->
+  @if (!report() && !loading() && !error()) {
+    <div class="idle-state">
+      <div class="idle-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h3>Genera tu reporte financiero</h3>
+      <p>Enviaremos tu situación financiera actual a DeepSeek AI y recibirás un análisis personalizado con consejos concretos.</p>
+      <button class="btn btn-primary" (click)="generate()">Generar ahora</button>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="loading-pulse"></div>
+      <h3>Analizando tu situación financiera...</h3>
+      <p>DeepSeek AI está procesando tus datos. Esto puede tomar unos segundos.</p>
+      <div class="loading-steps">
+        <span class="step active">Recopilando datos</span>
+        <span class="step-sep">→</span>
+        <span class="step active">Enviando a DeepSeek</span>
+        <span class="step-sep">→</span>
+        <span class="step">Generando análisis</span>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="error-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1.2rem;height:1.2rem;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Report -->
+  @if (report(); as r) {
+    <!-- Action bar -->
+    <div class="report-bar">
+      <span class="report-date">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:.9rem;height:.9rem"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        {{ r.date }}
+      </span>
+      <button class="btn btn-primary" (click)="downloadPdf()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1rem;height:1rem"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar PDF
+      </button>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card accent">
+        <div class="stat-label">Balance total</div>
+        <div class="stat-value">{{ fmt(r.data.totalBalance) }}</div>
+        <div class="stat-sub">{{ r.data.accounts.length }} cuentas</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-label">Ingreso mensual</div>
+        <div class="stat-value">{{ fmt(r.data.monthlyIncome) }}</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">Gastos fijos</div>
+        <div class="stat-value">{{ fmt(r.data.monthlyExpenses) }}</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-label">Deuda total</div>
+        <div class="stat-value">{{ fmt(r.data.totalDebt) }}</div>
+      </div>
+    </div>
+
+    <!-- Flow + Today -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><h2>Flujo del mes</h2></div>
+        <div class="flow-list">
+          <div class="flow-row">
+            <span>Ingresos</span>
+            <span class="amount amount-positive">+ {{ fmt(r.data.monthlyIncome) }}</span>
+          </div>
+          <div class="flow-row">
+            <span>Gastos fijos</span>
+            <span class="amount amount-negative">- {{ fmt(r.data.monthlyExpenses) }}</span>
+          </div>
+          <div class="flow-row">
+            <span>Gastos del mes</span>
+            <span class="amount amount-negative">- {{ fmt(r.data.spentThisMonth) }}</span>
+          </div>
+          <div class="flow-row flow-row--total">
+            <span>Disponible</span>
+            <span class="amount" [class.amount-positive]="r.data.disponible >= 0" [class.amount-negative]="r.data.disponible < 0">
+              {{ fmt(r.data.disponible) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Gastos de hoy</h2>
+          <span class="badge warning">{{ fmt(r.data.spentToday) }}</span>
+        </div>
+        @if (r.data.txToday.length === 0) {
+          <div class="empty">Sin gastos registrados hoy</div>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <tbody>
+                @for (tx of r.data.txToday; track tx.id) {
+                  <tr>
+                    <td>{{ tx.description }}</td>
+                    <td style="text-align:right" class="amount amount-negative">{{ fmt(tx.amount) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- AI Analysis -->
+    <div class="card analysis-card" style="margin-top:1.25rem">
+      <div class="card-header">
+        <div class="ai-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:1rem;height:1rem"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          DeepSeek AI
+        </div>
+        <h2>Análisis financiero</h2>
+      </div>
+      <div class="analysis-body">
+        @for (line of analysisParagraphs(r.analysis); track $index) {
+          @if (isHeading(line)) {
+            <p class="analysis-heading">{{ cleanLine(line) }}</p>
+          } @else {
+            <p class="analysis-line">{{ cleanLine(line) }}</p>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,117 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Transacciones</h1>
+      <p>Gastos del {{ periodLabel() }}</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuevo gasto</button>
+  </div>
+
+  <!-- Month navigator -->
+  <div class="month-nav">
+    <button class="nav-btn" (click)="prevMonth()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="month-label">{{ periodLabel() }}</span>
+    <button class="nav-btn" (click)="nextMonth()" [disabled]="isCurrentMonth()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Cargando...</div>
+  } @else {
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card warning">
+        <div class="stat-label">Total del mes</div>
+        <div class="stat-value">{{ fmt(total()) }}</div>
+        <div class="stat-sub">{{ items().length }} transacciones</div>
+      </div>
+    </div>
+
+    @if (items().length === 0) {
+      <div class="empty">
+        <p>Sin gastos registrados en {{ periodLabel() }}.</p>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Descripción</th>
+                <th>Categoría</th>
+                <th>Cuenta</th>
+                <th>Fecha</th>
+                <th style="text-align:right">Monto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td><strong>{{ item.description }}</strong></td>
+                  <td>
+                    @if (item.category) {
+                      <span class="badge neutral">{{ item.category }}</span>
+                    } @else {
+                      <span style="color:var(--text-muted)">—</span>
+                    }
+                  </td>
+                  <td style="color:var(--text-secondary)">{{ accountName(item.accountId) }}</td>
+                  <td style="color:var(--text-secondary)">{{ item.date | date:'dd MMM yyyy' }}</td>
+                  <td style="text-align:right" class="amount amount-negative">{{ fmt(item.amount) }}</td>
+                  <td style="text-align:right;white-space:nowrap">
+                    <button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(item)">Editar</button>
+                    <button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.25rem" (click)="delete(item.id)">Borrar</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>{{ editing() ? 'Editar transacción' : 'Nuevo gasto' }}</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Descripción</label>
+          <input type="text" [(ngModel)]="form.description" placeholder="Tacos, Uber, Oxxo..." />
+        </div>
+        <div class="form-group">
+          <label>Monto (MXN)</label>
+          <input type="number" [(ngModel)]="form.amount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" [(ngModel)]="form.date" />
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select [(ngModel)]="form.category">
+            @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cuenta (descuenta del saldo)</label>
+          <select [(ngModel)]="form.accountId">
+            <option [ngValue]="undefined">— Sin cuenta —</option>
+            @for (acc of accounts(); track acc.id) {
+              <option [ngValue]="acc.id">{{ acc.name }} ({{ fmt(acc.balance) }})</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="close()">Cancelar</button>
+        <button class="btn btn-primary" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

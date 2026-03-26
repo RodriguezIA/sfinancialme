@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Ingresos</h1>
+      <p>Tus fuentes de ingreso activas</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nueva fuente</button>
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Cargando...</div>
+  } @else if (items().length === 0) {
+    <div class="empty"><p>No hay fuentes de ingreso registradas.</p></div>
+  } @else {
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card info">
+        <div class="stat-label">Total de ingresos</div>
+        <div class="stat-value">{{ fmt(totalIncome()) }}</div>
+        <div class="stat-sub">{{ items().length }} fuentes activas</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Frecuencia</th>
+              <th style="text-align:right">Monto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td><span class="badge" [class]="typeBadge[item.type]">{{ typeLabels[item.type] }}</span></td>
+                <td style="color:var(--text-secondary)">{{ freqLabels[item.frequency] }}</td>
+                <td style="text-align:right" class="amount amount-positive">{{ fmt(item.amount) }}</td>
+                <td style="text-align:right;white-space:nowrap">
+                  <button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(item)">Editar</button>
+                  <button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.25rem" (click)="delete(item.id)">Borrar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>{{ editing() ? 'Editar fuente' : 'Nueva fuente de ingreso' }}</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="form.name" placeholder="Salario, Vales despensa..." />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select [(ngModel)]="form.type">
+            @for (t of types; track t) { <option [value]="t">{{ typeLabels[t] }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monto (MXN)</label>
+          <input type="number" [(ngModel)]="form.amount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Frecuencia</label>
+          <select [(ngModel)]="form.frequency">
+            @for (f of frequencies; track f) { <option [value]="f">{{ freqLabels[f] }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="close()">Cancelar</button>
+        <button class="btn btn-primary" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

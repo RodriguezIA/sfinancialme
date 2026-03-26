@@ -1,0 +1,104 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Resumen de tus finanzas personales</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="stat-grid">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="stat-card">
+          <div class="skeleton" style="height:12px;width:60%;margin-bottom:.75rem"></div>
+          <div class="skeleton" style="height:32px;width:80%"></div>
+        </div>
+      }
+    </div>
+  } @else if (summary(); as s) {
+    <div class="stat-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">Balance total</div>
+        <div class="stat-value">{{ fmt(s.balance) }}</div>
+        <div class="stat-sub">Todas las cuentas</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-label">Ingresos mensual</div>
+        <div class="stat-value">{{ fmt(s.income) }}</div>
+        <div class="stat-sub">Fuentes activas</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">Gastos fijos</div>
+        <div class="stat-value">{{ fmt(s.fixedExpenses) }}</div>
+        <div class="stat-sub">Compromisos recurrentes</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-label">Total deuda</div>
+        <div class="stat-value">{{ fmt(s.debt) }}</div>
+        <div class="stat-sub">Deuda restante</div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <!-- Net summary -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Flujo mensual</h2>
+        </div>
+        <div class="flow-list">
+          <div class="flow-row">
+            <span class="flow-label">Ingresos</span>
+            <span class="amount amount-positive">+ {{ fmt(s.income) }}</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-label">Gastos fijos</span>
+            <span class="amount amount-negative">- {{ fmt(s.fixedExpenses) }}</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-label">Gastos del mes</span>
+            <span class="amount amount-negative">- {{ fmt(s.transactions) }}</span>
+          </div>
+          <div class="flow-row flow-row--total">
+            <span class="flow-label">Disponible</span>
+            <span class="amount" [class.amount-positive]="s.income - s.fixedExpenses - s.transactions >= 0"
+                  [class.amount-negative]="s.income - s.fixedExpenses - s.transactions < 0">
+              {{ fmt(s.income - s.fixedExpenses - s.transactions) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent transactions -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Transacciones recientes</h2>
+          <a class="btn btn-ghost" routerLink="/transactions">Ver todas</a>
+        </div>
+        @if (recentTx().length === 0) {
+          <div class="empty">Sin transacciones registradas</div>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Descripción</th>
+                  <th>Fecha</th>
+                  <th style="text-align:right">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tx of recentTx(); track tx.id) {
+                  <tr>
+                    <td>{{ tx.description }}</td>
+                    <td style="color:var(--text-secondary)">{{ tx.date | date:'dd/MM/yy' }}</td>
+                    <td style="text-align:right" class="amount amount-negative">{{ fmt(tx.amount) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

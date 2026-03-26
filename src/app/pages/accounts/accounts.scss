@@ -1,0 +1,157 @@
+/* ── Accounts grid ────────────────────────────────────── */
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+/* ── Account card ─────────────────────────────────────── */
+.account-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: box-shadow 0.15s;
+
+  &:hover { box-shadow: var(--shadow-md); }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+  }
+
+  &__balance {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 0.375rem;
+    align-items: center;
+  }
+}
+
+/* ── Action buttons ───────────────────────────────────── */
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  font-family: inherit;
+  white-space: nowrap;
+
+  svg { width: 0.85rem; height: 0.85rem; flex-shrink: 0; }
+
+  &--deposit {
+    color: var(--accent);
+    &:hover { background: var(--accent-subtle); border-color: var(--accent); }
+  }
+
+  &--withdraw {
+    color: var(--warning);
+    &:hover { background: var(--warning-subtle); border-color: var(--warning); }
+  }
+
+  &--transfer {
+    color: var(--info);
+    &:hover { background: var(--info-subtle); border-color: var(--info); }
+  }
+
+  &--delete {
+    color: var(--text-muted);
+    padding: 0.4rem;
+    &:hover { color: var(--danger); background: var(--danger-subtle); border-color: var(--danger); }
+
+    svg { width: 0.9rem; height: 0.9rem; }
+  }
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.15s, background 0.15s;
+
+  svg { width: 0.9rem; height: 0.9rem; }
+
+  &:hover { color: var(--text-primary); background: var(--surface-hover); }
+}
+
+/* ── Modal extras ─────────────────────────────────────── */
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+
+  h2 { margin: 0; }
+}
+
+.modal-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+}
+
+.modal-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg { width: 1.1rem; height: 1.1rem; }
+
+  &--deposit  { background: var(--accent-subtle);  color: var(--accent); }
+  &--withdraw { background: var(--warning-subtle); color: var(--warning); }
+  &--transfer { background: var(--info-subtle);    color: var(--info); }
+}
+
+.error-msg {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.875rem;
+  background: var(--danger-subtle);
+  color: var(--danger);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  border: 1px solid #fecaca;
+}

@@ -1,0 +1,112 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Calendario</h1>
+      <p>Ingresos vs gastos por período</p>
+    </div>
+  </div>
+
+  <!-- Granularity toggle + period nav -->
+  <div class="controls">
+    <div class="toggle-group">
+      @for (g of granularities; track g.key) {
+        <button
+          class="toggle-btn"
+          [class.active]="granularity() === g.key"
+          (click)="setGranularity(g.key)"
+        >{{ g.label }}</button>
+      }
+    </div>
+
+    @if (granularity() !== 'annual') {
+      <div class="period-nav">
+        <button class="nav-btn" (click)="prevPeriod()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="period-label">{{ periodLabel() }}</span>
+        <button class="nav-btn" (click)="nextPeriod()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span class="legend-item">
+      <span class="legend-dot income-dot"></span> Ingresos
+    </span>
+    <span class="legend-item">
+      <span class="legend-dot expense-dot"></span> Gastos
+    </span>
+  </div>
+
+  @if (loading()) {
+    <div class="chart-card">
+      <div class="chart-skeleton">
+        @for (i of [1,2,3,4,5,6,7,8,9,10,11,12]; track i) {
+          <div class="skeleton-col">
+            <div class="skeleton" style="width:18px;border-radius:4px 4px 0 0"
+                 [style.height.px]="40 + (i * 13) % 120"></div>
+            <div class="skeleton" style="width:18px;border-radius:4px 4px 0 0"
+                 [style.height.px]="20 + (i * 9) % 80"></div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- Chart -->
+    <div class="chart-card">
+      <div class="chart-area">
+        <!-- Y-axis guides -->
+        <div class="y-guides">
+          @for (pct of [100, 75, 50, 25]; track pct) {
+            <div class="y-guide" [style.bottom.%]="pct">
+              <span class="y-label">{{ fmt(maxValue() * pct / 100) }}</span>
+            </div>
+          }
+          <div class="y-guide" style="bottom:0">
+            <span class="y-label">$0</span>
+          </div>
+        </div>
+
+        <!-- Bars -->
+        <div class="bars-container" [attr.data-key]="animKey()">
+          @for (bar of bars(); track bar.label; let idx = $index) {
+            <div class="bar-group" [style.--delay]="(idx * 40) + 'ms'">
+              <div class="bars">
+                <div
+                  class="bar bar-income"
+                  [style.--h]="barHeightPct(bar.income) + '%'"
+                  [title]="fmtFull(bar.income)"
+                ></div>
+                <div
+                  class="bar bar-expense"
+                  [style.--h]="barHeightPct(bar.expense) + '%'"
+                  [title]="fmtFull(bar.expense)"
+                ></div>
+              </div>
+              <span class="bar-label">{{ bar.label }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-row">
+      <div class="stat-card info">
+        <div class="stat-label">Total ingresos</div>
+        <div class="stat-value">{{ fmtFull(totalIncome()) }}</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-label">Total gastos</div>
+        <div class="stat-value">{{ fmtFull(totalExpense()) }}</div>
+      </div>
+      <div class="stat-card" [class.accent]="balance() >= 0" [class.danger]="balance() < 0">
+        <div class="stat-label">Balance del período</div>
+        <div class="stat-value">{{ fmtFull(balance()) }}</div>
+      </div>
+    </div>
+  }
+</div>

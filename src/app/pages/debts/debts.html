@@ -1,0 +1,125 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Deudas</h1>
+      <p>Tarjetas de crédito, préstamos y pagos a meses</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nueva deuda</button>
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Cargando...</div>
+  } @else if (items().length === 0) {
+    <div class="empty"><p>Sin deudas registradas. ¡Excelente!</p></div>
+  } @else {
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card danger">
+        <div class="stat-label">Deuda total restante</div>
+        <div class="stat-value">{{ fmt(totalDebt()) }}</div>
+        <div class="stat-sub">{{ items().length }} deudas activas</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Frecuencia</th>
+              <th style="text-align:right">Pago</th>
+              <th style="text-align:right">Restante</th>
+              <th>Avance</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td><span class="badge" [class]="typeBadge[item.type]">{{ typeLabels[item.type] }}</span></td>
+                <td style="color:var(--text-secondary)">{{ freqLabels[item.paymentFrequency] }}</td>
+                <td style="text-align:right" class="amount amount-negative">{{ fmt(item.paymentAmount) }}</td>
+                <td style="text-align:right" class="amount amount-negative">{{ fmt(item.remainingAmount) }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="progress(item)"></div>
+                  </div>
+                  <span style="font-size:.75rem;color:var(--text-muted)">{{ progress(item) }}%</span>
+                </td>
+                <td style="text-align:right;white-space:nowrap">
+                  <button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(item)">Editar</button>
+                  <button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.25rem" (click)="delete(item.id)">Borrar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>{{ editing() ? 'Editar deuda' : 'Nueva deuda' }}</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="form.name" placeholder="Tarjeta Nu, Kueski..." />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select [(ngModel)]="form.type">
+            @for (t of types; track t) { <option [value]="t">{{ typeLabels[t] }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monto total (MXN)</label>
+          <input type="number" [(ngModel)]="form.totalAmount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Monto restante (MXN)</label>
+          <input type="number" [(ngModel)]="form.remainingAmount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Pago por período (MXN)</label>
+          <input type="number" [(ngModel)]="form.paymentAmount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Frecuencia de pago</label>
+          <select [(ngModel)]="form.paymentFrequency">
+            @for (f of frequencies; track f) { <option [value]="f">{{ freqLabels[f] }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Día de corte / pago</label>
+          <input type="number" [(ngModel)]="form.dueDay" min="1" max="31" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="close()">Cancelar</button>
+        <button class="btn btn-primary" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<style>
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  width: 80px;
+  margin-bottom: 2px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width .3s;
+}
+</style>

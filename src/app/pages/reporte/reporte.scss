@@ -1,0 +1,185 @@
+/* ── Idle state ───────────────────────────────────────── */
+.idle-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--text-secondary);
+
+  h3 { font-size: 1.1rem; color: var(--text-primary); margin: 1rem 0 0.5rem; }
+  p  { font-size: 0.875rem; max-width: 420px; margin-bottom: 1.5rem; line-height: 1.6; }
+}
+
+.idle-icon {
+  width: 4rem;
+  height: 4rem;
+  background: var(--accent-subtle);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+
+  svg { width: 1.75rem; height: 1.75rem; }
+}
+
+/* ── Loading state ────────────────────────────────────── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 1rem;
+
+  h3 { font-size: 1.05rem; color: var(--text-primary); margin: 1.25rem 0 0.4rem; }
+  p  { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+}
+
+.loading-pulse {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%       { transform: scale(1.2); opacity: 0.6; }
+}
+
+.loading-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.step       { color: var(--text-muted); }
+.step.active { color: var(--accent); font-weight: 600; }
+.step-sep   { color: var(--border); }
+
+/* ── Spinner (button) ─────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Error banner ─────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  background: var(--danger-subtle);
+  color: var(--danger);
+  border-radius: var(--radius-md);
+  border: 1px solid #fecaca;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Report bar ───────────────────────────────────────── */
+.report-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.report-date {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ── Two-col layout ───────────────────────────────────── */
+.two-col {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.25rem;
+
+  @media (max-width: 860px) { grid-template-columns: 1fr; }
+}
+
+/* ── Flow list ────────────────────────────────────────── */
+.flow-list { padding: 0.25rem 0; }
+
+.flow-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+
+  &:last-child { border-bottom: none; }
+  &--total { span:first-child { font-weight: 600; color: var(--text-primary); } }
+}
+
+/* ── AI badge ─────────────────────────────────────────── */
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Analysis card ────────────────────────────────────── */
+.analysis-card {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border);
+
+    h2 { font-size: 1.05rem; }
+  }
+}
+
+.analysis-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.analysis-heading {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 0.75rem;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--accent);
+}
+
+.analysis-line {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  padding-left: 0.5rem;
+}

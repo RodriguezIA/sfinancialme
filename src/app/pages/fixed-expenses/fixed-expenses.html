@@ -1,0 +1,85 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Gastos fijos</h1>
+      <p>Renta, servicios, suscripciones y compromisos recurrentes</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuevo gasto</button>
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Cargando...</div>
+  } @else if (items().length === 0) {
+    <div class="empty"><p>No hay gastos fijos registrados.</p></div>
+  } @else {
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card warning">
+        <div class="stat-label">Total mensual estimado</div>
+        <div class="stat-value">{{ fmt(totalMonthly()) }}</div>
+        <div class="stat-sub">{{ items().length }} compromisos activos</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Frecuencia</th>
+              <th>Día</th>
+              <th style="text-align:right">Monto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td><span class="badge neutral">{{ freqLabels[item.frequency] }}</span></td>
+                <td style="color:var(--text-secondary)">{{ item.dueDay ? 'Día ' + item.dueDay : '—' }}</td>
+                <td style="text-align:right" class="amount amount-negative">{{ fmt(item.amount) }}</td>
+                <td style="text-align:right;white-space:nowrap">
+                  <button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(item)">Editar</button>
+                  <button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.25rem" (click)="delete(item.id)">Borrar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>{{ editing() ? 'Editar gasto fijo' : 'Nuevo gasto fijo' }}</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="form.name" placeholder="Renta, Netflix, Teléfono..." />
+        </div>
+        <div class="form-group">
+          <label>Monto (MXN)</label>
+          <input type="number" [(ngModel)]="form.amount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Frecuencia</label>
+          <select [(ngModel)]="form.frequency">
+            @for (f of frequencies; track f) { <option [value]="f">{{ freqLabels[f] }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Día de pago (opcional)</label>
+          <input type="number" [(ngModel)]="form.dueDay" min="1" max="31" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="close()">Cancelar</button>
+        <button class="btn btn-primary" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
